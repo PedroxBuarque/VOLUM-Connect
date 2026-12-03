@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { colors, shadow, typography } from '../theme';
 
@@ -9,6 +9,10 @@ type Props = {
   unit?: string;
   unitSub?: string;
   initials?: string;
+  userName?: string;
+  roleLabel?: string;
+  onLock?: () => void;
+  onLogout?: () => void;
 };
 
 export default function Header({
@@ -17,6 +21,10 @@ export default function Header({
   unit = 'Hospital Central',
   unitSub = 'Unidade principal',
   initials = 'HC',
+  userName,
+  roleLabel,
+  onLock,
+  onLogout,
 }: Props) {
   return (
     <View style={styles.container}>
@@ -35,10 +43,26 @@ export default function Header({
         <View style={styles.unitInfo}>
           <Text style={styles.unitName}>{unit}</Text>
           <Text style={styles.unitSub}>{unitSub}</Text>
+          {userName ? (
+            <Text style={styles.userLine} numberOfLines={1}>
+              {userName}
+              {roleLabel ? ` · ${roleLabel}` : ''}
+            </Text>
+          ) : null}
         </View>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{initials}</Text>
         </View>
+        {onLock ? (
+          <Pressable onPress={onLock} accessibilityRole="button" accessibilityLabel="Bloquear sessão" style={styles.iconBtn}>
+            <Feather name="lock" size={17} color={colors.primary} />
+          </Pressable>
+        ) : null}
+        {onLogout ? (
+          <Pressable onPress={onLogout} accessibilityRole="button" accessibilityLabel="Sair" style={styles.iconBtn}>
+            <Feather name="log-out" size={17} color={colors.primary} />
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
@@ -81,6 +105,25 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.navy,
     marginTop: 2,
+  },
+  userLine: {
+    fontFamily: typography.body,
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.muted,
+    marginTop: 2,
+    maxWidth: 220,
+  },
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow,
   },
   avatar: {
     width: 42,

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { colors, shadow, typography } from '../theme';
+import type { ConnectionState } from '../services/iot/hardwareBridge';
 
 export const MENU_ITEMS = [
   { key: 'overview', label: 'Visão geral', icon: 'home' },
@@ -16,9 +17,30 @@ type Props = {
   active: string;
   onSelect: (key: string) => void;
   alertCount?: number;
+  connection?: ConnectionState;
 };
 
-export default function Sidebar({ active, onSelect, alertCount = 0 }: Props) {
+function describeConnection(c?: ConnectionState) {
+  if (!c || c.status === 'idle') {
+    return { title: 'Iniciando central', text: 'Preparando a comunicação com os dispositivos', badge: 'AGUARDE', color: colors.dustyBlue };
+  }
+  if (c.mode === 'simulation') {
+    return { title: 'Modo simulação', text: 'Dados gerados localmente, sem Arduino conectado', badge: 'SIMULAÇÃO ATIVA', color: colors.onlineIndicator };
+  }
+  switch (c.status) {
+    case 'connected':
+      return { title: 'Central conectada', text: 'Broker MQTT operando normalmente', badge: 'SISTEMA ONLINE', color: colors.onlineIndicator };
+    case 'connecting':
+      return { title: 'Conectando ao broker', text: 'Estabelecendo conexão segura (wss)', badge: 'CONECTANDO', color: colors.warning };
+    case 'reconnecting':
+      return { title: 'Reconectando ao broker', text: c.detail ?? `Tentativa ${c.attempt}`, badge: 'SEM CONEXÃO', color: colors.warning };
+    default:
+      return { title: 'Central desconectada', text: c.detail ?? 'Sem comunicação com o broker MQTT', badge: 'SISTEMA OFFLINE', color: '#F87171' };
+  }
+}
+
+export default function Sidebar({ active, onSelect, alertCount = 0, connection }: Props) {
+  const info = describeConnection(connection);
   return (
     <View style={styles.container}>
       <View>
@@ -65,11 +87,11 @@ export default function Sidebar({ active, onSelect, alertCount = 0 }: Props) {
       </View>
 
       <View style={styles.statusCard}>
-        <Text style={styles.statusTitle}>Central conectada</Text>
-        <Text style={styles.statusText}>Broker MQTT operando normalmente</Text>
+        <Text style={styles.statusTitle}>{info.title}</Text>
+        <Text style={styles.statusText}>{info.text}</Text>
         <View style={styles.onlineRow}>
-          <View style={styles.dot} />
-          <Text style={styles.onlineText}>SISTEMA ONLINE</Text>
+          <View style={[styles.dot, { backgroundColor: info.color }]} />
+          <Text style={[styles.onlineText, { color: info.color }]}>{info.badge}</Text>
         </View>
       </View>
     </View>
